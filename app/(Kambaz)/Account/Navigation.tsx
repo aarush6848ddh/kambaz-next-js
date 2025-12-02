@@ -48,6 +48,14 @@ export default function AccountNavigation() {
           </Link>
         </ListGroupItem>
       )}
+      {currentUser && currentUser.role === "ADMIN" && (
+        <ListGroupItem className={`border-0 text-center py-3 ${pathname === '/Account/Users' ? 'bg-white' : 'bg-black'}`}>
+          <Link href="/Account/Users" className={`text-decoration-none ${pathname === '/Account/Users' ? 'text-danger' : 'text-white'}`}>
+            <FaUser className={`fs-1 mb-1 ${pathname === '/Account/Users' ? 'text-danger' : 'text-white'}`} />
+            <div className={`fw-bold ${pathname === '/Account/Users' ? 'text-danger' : 'text-white'}`}>Users</div>
+          </Link>
+        </ListGroupItem>
+      )}
     </ListGroup>
   );
 }
