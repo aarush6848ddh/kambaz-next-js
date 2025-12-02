@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { FormControl } from "react-bootstrap";
 import { FaUserCircle, FaPencilAlt, FaCheck } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
+import { useSelector } from "react-redux";
 import * as client from "../client";
 
 export default function PeopleDetails() {
@@ -14,6 +15,7 @@ export default function PeopleDetails() {
   const params = useParams();
   const router = useRouter();
   const uid = params?.uid as string;
+  const { currentUser } = useSelector((state: any) => state.accountReducer);
 
   const fetchUser = async () => {
     if (uid) {
@@ -23,9 +25,34 @@ export default function PeopleDetails() {
   };
 
   const handleDeleteUser = async () => {
-    if (uid) {
+    if (!uid) return;
+    
+    // Check if user has permission
+    if (!currentUser || (currentUser.role !== "ADMIN" && currentUser.role !== "FACULTY")) {
+      alert("You do not have permission to delete users. Only ADMIN and FACULTY can delete users.");
+      return;
+    }
+
+    // Confirm deletion
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${user?.firstName} ${user?.lastName}? This action cannot be undone.`
+    );
+    
+    if (!confirmed) return;
+
+    try {
       await client.deleteUser(uid);
+      alert("User deleted successfully!");
       router.back();
+    } catch (error: any) {
+      if (error.response?.status === 403) {
+        alert("You do not have permission to delete users. Please make sure you are logged in as ADMIN or FACULTY.");
+      } else if (error.response?.status === 401) {
+        alert("You must be logged in to delete users. Please sign in and try again.");
+        router.push("/Account/Signin");
+      } else {
+        alert(error.response?.data?.message || error.message || "Failed to delete user. Please try again.");
+      }
     }
   };
 
@@ -123,12 +150,14 @@ export default function PeopleDetails() {
               >
                 Cancel
               </button>
-              <button
-                onClick={handleDeleteUser}
-                className="btn btn-danger wd-delete"
-              >
-                Delete
-              </button>
+              {(currentUser?.role === "ADMIN" || currentUser?.role === "FACULTY") && (
+                <button
+                  onClick={handleDeleteUser}
+                  className="btn btn-danger wd-delete"
+                >
+                  Delete
+                </button>
+              )}
             </div>
           </div>
         )}

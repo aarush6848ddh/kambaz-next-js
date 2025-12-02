@@ -93,8 +93,17 @@ export const findUserById = async (id: string) => {
 };
 
 export const deleteUser = async (userId: string) => {
-  const response = await axiosWithCredentials.delete(`${USERS_API}/${userId}`);
-  return response.data;
+  try {
+    const response = await axiosWithCredentials.delete(`${USERS_API}/${userId}`);
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.status === 403) {
+      throw new Error("You do not have permission to delete users. Only ADMIN and FACULTY can delete users.");
+    } else if (error.response?.status === 401) {
+      throw new Error("You must be logged in to delete users.");
+    }
+    throw new Error(error.response?.data?.message || "Failed to delete user. Please try again.");
+  }
 };
 
 export const createUser = async (user: any) => {
