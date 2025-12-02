@@ -67,8 +67,23 @@ export const findMyCourses = async () => {
   return data;
 };
 
+export const findCoursesForUser = async (userId: string) => {
+  const { data } = await axiosWithCredentials.get(`${USERS_API}/${userId}/courses`);
+  return data;
+};
+
 export const createCourse = async (course: any) => {
   const { data } = await axiosWithCredentials.post(`${USERS_API}/current/courses`, course);
+  return data;
+};
+
+export const enrollIntoCourse = async (userId: string, courseId: string) => {
+  const { data } = await axiosWithCredentials.post(`${USERS_API}/${userId}/courses/${courseId}`);
+  return data;
+};
+
+export const unenrollFromCourse = async (userId: string, courseId: string) => {
+  const { data } = await axiosWithCredentials.delete(`${USERS_API}/${userId}/courses/${courseId}`);
   return data;
 };
 
@@ -107,7 +122,16 @@ export const deleteUser = async (userId: string) => {
 };
 
 export const createUser = async (user: any) => {
-  const response = await axiosWithCredentials.post(USERS_API, user);
-  return response.data;
+  try {
+    const response = await axiosWithCredentials.post(USERS_API, user);
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.status === 403) {
+      throw new Error("You do not have permission to create users. Only ADMIN and FACULTY can create users.");
+    } else if (error.response?.status === 401) {
+      throw new Error("You must be logged in to create users.");
+    }
+    throw new Error(error.response?.data?.message || "Failed to create user. Please try again.");
+  }
 };
 

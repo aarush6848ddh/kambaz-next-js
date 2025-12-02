@@ -13,12 +13,15 @@ const modulesSlice = createSlice({
       state.modules = modules;
     },
     addModule: (state, { payload: module }) => {
-      const newModule: any = {
-        _id: uuidv4(),
-        lessons: [],
-        name: module.name,
-        course: module.course,
-      };
+      // If module already has an _id (from server), use it as-is
+      const newModule: any = module._id 
+        ? module 
+        : {
+            _id: uuidv4(),
+            lessons: [],
+            name: module.name,
+            course: module.course,
+          };
       state.modules = [...state.modules, newModule] as any;
     },
     deleteModule: (state, { payload: moduleId }) => {

@@ -37,16 +37,24 @@ export default function Users() {
   };
 
   const createUser = async () => {
-    const user = await client.createUser({
-      firstName: "New",
-      lastName: `User${users.length + 1}`,
-      username: `newuser${Date.now()}`,
-      password: "password123",
-      email: `email${users.length + 1}@neu.edu`,
-      section: "S101",
-      role: "STUDENT",
-    });
-    setUsers([...users, user]);
+    try {
+      const user = await client.createUser({
+        firstName: "New",
+        lastName: `User${users.length + 1}`,
+        username: `newuser${Date.now()}`,
+        password: "password123",
+        email: `email${users.length + 1}@neu.edu`,
+        section: "S101",
+        role: "STUDENT",
+      });
+      // Only add to state if creation was successful
+      setUsers([...users, user]);
+      // Refresh the list to ensure we have the latest data from the database
+      await fetchUsers();
+    } catch (error: any) {
+      alert(error.message || "Failed to create user. Please try again.");
+      console.error("Error creating user:", error);
+    }
   };
 
   useEffect(() => {
