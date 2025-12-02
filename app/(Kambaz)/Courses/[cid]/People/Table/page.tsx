@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { Table, Button, Modal, FormControl, FormSelect } from "react-bootstrap";
-import { FaUserCircle, FaTrash, FaPencilAltAlt, FaPlus } from "react-icons/fa";
+import { FaUserCircle, FaTrash, FaPencilAlt, FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import * as usersClient from "../client";
 import * as enrollmentsClient from "../../../../Enrollments/client";

@@ -5,17 +5,26 @@ import Link from "next/link";
 import { Card, CardImg, CardBody, CardTitle, CardText, Button, FormControl } from "react-bootstrap";
 import { useSelector, useDispatch } from "react-redux";
 import { setCourse, addCourse, deleteCourse, updateCourse, setCourses } from "../Courses/reducer";
-import { addEnrollment, removeEnrollment } from "../Enrollments/reducer";
 import * as userClient from "../Account/client";
 import * as coursesClient from "../Courses/client";
-import * as enrollmentsClient from "../Enrollments/client";
 
 export default function Dashboard() {
   const dispatch = useDispatch();
   const { courses, course } = useSelector((state: any) => state.coursesReducer);
-  const { enrollments } = useSelector((state: any) => state.enrollmentsReducer);
   const { currentUser } = useSelector((state: any) => state.accountReducer);
   const [showAllCourses, setShowAllCourses] = useState(false);
+  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  
+  // Fetch enrolled courses to track enrollment status
+  const fetchEnrolledCourses = async () => {
+    if (!currentUser) return;
+    try {
+      const enrolled = await userClient.findMyCourses();
+      setEnrolledCourseIds(enrolled.map((c: any) => c._id));
+    } catch (error) {
+      console.error("Error fetching enrolled courses:", error);
+    }
+  };
   
   useEffect(() => {
     const fetchCourses = async () => {
@@ -23,9 +32,12 @@ export default function Dashboard() {
         if (showAllCourses) {
           const allCourses = await coursesClient.fetchAllCourses();
           dispatch(setCourses(allCourses));
+          // Also fetch enrolled courses to know which ones user is enrolled in
+          await fetchEnrolledCourses();
         } else {
           const enrolledCourses = await userClient.findMyCourses();
           dispatch(setCourses(enrolledCourses));
+          setEnrolledCourseIds(enrolledCourses.map((c: any) => c._id));
         }
       } catch (error) {
         console.error(error);
@@ -42,10 +54,7 @@ export default function Dashboard() {
   
   // Check if user is enrolled in a course
   const isEnrolled = (courseId: string) => {
-    if (!currentUser) return false;
-    return enrollments.some(
-      (e: any) => e.user === currentUser._id && e.course === courseId
-    );
+    return enrolledCourseIds.includes(courseId);
   };
   
   // Handle enroll/unenroll
@@ -55,11 +64,11 @@ export default function Dashboard() {
     
     try {
       if (isEnrolled(courseId)) {
-        await enrollmentsClient.unenrollUserFromCourse(currentUser._id, courseId);
-        dispatch(removeEnrollment({ userId: currentUser._id, courseId }));
+        await userClient.unenrollFromCourse(currentUser._id, courseId);
+        setEnrolledCourseIds(enrolledCourseIds.filter((id) => id !== courseId));
       } else {
-        await enrollmentsClient.enrollUserInCourse(currentUser._id, courseId);
-        dispatch(addEnrollment({ user: currentUser._id, course: courseId }));
+        await userClient.enrollIntoCourse(currentUser._id, courseId);
+        setEnrolledCourseIds([...enrolledCourseIds, courseId]);
       }
     } catch (error) {
       console.error("Error toggling enrollment:", error);
@@ -80,7 +89,7 @@ export default function Dashboard() {
           onClick={() => setShowAllCourses(!showAllCourses)}
           id="wd-enrollments-toggle"
         >
-          Enrollments
+          {showAllCourses ? "My Courses" : "All Courses"}
         </Button>
       </div>
       <hr />
