@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
     // your project has type errors.
     ignoreBuildErrors: true,
   },
+  // Optimize package imports to reduce bundle size
+  experimental: {
+    optimizePackageImports: ['react-bootstrap', 'react-icons'],
+  },
 };
 
 export default nextConfig;
